@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Summarize articles and notes using key sentences from the original text.">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Text Summarizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="page-width header-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Text Summarizer
+      </a>
+      <a class="header-link" href="#how-it-works">How it works <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+
+  <main class="page-width">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">From long text to <em>key points.</em></h1>
+      <p>Turn articles, reports, and notes into a concise summary using sentences from your source.</p>
+    </section>
+
+    <div class="workspace">
+      <form class="panel" id="summarizer" data-endpoint="{{ url_for('summarize_api') }}">
+        <div class="panel-heading">
+          <h2><label for="source">Source text</label></h2>
+          <button type="button" class="text-button" id="sample">Try a sample</button>
+        </div>
+        <div class="editor">
+          <textarea id="source" name="text" maxlength="{{ max_length }}" required
+                    aria-describedby="source-count" placeholder="Paste or type your text here…"></textarea>
+          <div class="editor-footer">
+            <span id="source-count">0 / {{ '{:,}'.format(max_length) }} characters</span>
+            <button type="button" class="text-button" id="clear" disabled>Clear</button>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Summary length</legend>
+          <div class="options">
+            <label><input type="radio" name="length" value="brief"><span>Brief</span></label>
+            <label><input type="radio" name="length" value="balanced" checked><span>Balanced</span></label>
+            <label><input type="radio" name="length" value="detailed"><span>Detailed</span></label>
+          </div>
+        </fieldset>
+        <button class="primary-button" id="generate" type="submit">
+          <span id="generate-label">Summarize</span><span aria-hidden="true">→</span>
+        </button>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+
+      <section class="panel result-panel" aria-labelledby="result-heading">
+        <div class="panel-heading">
+          <h2 id="result-heading">Summary</h2>
+          <button type="button" class="outline-button" id="copy" disabled>Copy</button>
+        </div>
+        <div class="output-empty" id="empty-state">
+          <span class="paper-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p>Your summary will appear here.</p>
+          <span>Paste text or try the sample to get started.</span>
+        </div>
+        <div id="summary-result" hidden>
+          <div class="options format-options" role="group" aria-label="Summary format">
+            <button type="button" data-format="paragraph" aria-pressed="true">Paragraph</button>
+            <button type="button" data-format="bullets" aria-pressed="false">Bullets</button>
+          </div>
+          <div class="result-text" id="result-text"></div>
+          <p class="metrics" id="metrics"></p>
+        </div>
+        <p class="visually-hidden" id="status" role="status"></p>
+      </section>
+    </div>
+
+    <details class="method" id="how-it-works">
+      <summary>How it works</summary>
+      <p>The app ranks sentences using recurring terms and their position in the text. It skips duplicate sentences, favors a mix of ideas, and returns the selected sentences in their original order. English prose with clear sentence breaks works best.</p>
+    </details>
+  </main>
+
+  <footer class="page-width site-footer">Text Summarizer <span aria-hidden="true">·</span> Python &amp; Flask</footer>
+</body>
+</html>
